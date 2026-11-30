@@ -1,0 +1,52 @@
+# Builds the app and runs its tests on the three systems it is meant for.
+#
+# Written on macOS and not yet seen running: the Linux package list in
+# particular is a best guess and may need a library or two added.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux libraries (window, sound, MIDI)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential pkg-config \
+            libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev \
+            libasound2-dev libjack-jackd2-dev \
+            libx11-dev libxcb1-dev libx11-xcb-dev libxcb-util-dev libxcb-icccm4-dev libxkbcommon-dev
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: pnpm install --frozen-lockfile
+      - name: Check the screen code
+        run: pnpm check
+      # The Rust side embeds the built screen, so it has to exist first.
+      - name: Build the screen
+        run: pnpm build
+      - name: Engine tests
+        working-directory: src-tauri
+        run: cargo test --lib

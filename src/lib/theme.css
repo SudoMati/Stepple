@@ -1,0 +1,301 @@
+/*
+ * Stepple's look. Everything you can press is a "pad": a chunky key with a hard
+ * edge underneath that sinks when pressed, like the pads on the app icon.
+ * Things you slide or type into sit in a "well", a slot sunk into the surface.
+ */
+
+:root {
+  /* Surfaces, darkest to lightest. */
+  --well: #0c0b10;
+  --ink: #141319;
+  --deck: #1c1b23;
+  --cell: #24232d;
+  --cell-hi: #2e2d3a;
+  --pad: #302f3d;
+  --pad-hi: #3d3c4d;
+  --edge: #08080b;
+  --line: #2b2a37;
+
+  /* Text. */
+  --text: #f3f0ea;
+  --soft: #c8c4d2;
+  --dim: #9a96a8;
+  --on-color: #16151b;
+
+  /* The five colours of the icon. */
+  --cyan: #3bc9db;
+  --blue: #74c0fc;
+  --violet: #b197fc;
+  --pink: #f783ac;
+  --orange: #ffa94d;
+
+  --focus: #ffffff;
+  --lip: 3px;
+  --radius: 9px;
+  color-scheme: dark;
+  --font: "Rubik Variable", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* The light look: the same machine in cream plastic instead of black. */
+:root[data-theme="light"] {
+  --well: #d6d1c6;
+  --ink: #f1eee7;
+  --deck: #e7e3da;
+  --cell: #dcd7cc;
+  --cell-hi: #cfc9bc;
+  --pad: #fbf9f4;
+  --pad-hi: #ffffff;
+  --edge: #aaa497;
+  --line: #c6c0b3;
+
+  --text: #1d1b22;
+  --soft: #45424e;
+  --dim: #6a6676;
+
+  --cyan: #15aabf;
+  --blue: #4dabf7;
+  --violet: #9775fa;
+  --pink: #f06595;
+  --orange: #ff922b;
+
+  --focus: #1d1b22;
+  color-scheme: light;
+}
+
+:root[data-theme="light"] .well button.latched,
+:root[data-theme="light"] .well button.latched:hover {
+  --rim: #000;
+  color: var(--ink);
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+/* --- Pads ------------------------------------------------------------- */
+
+/*
+ * A pad's colours come from two variables, so a coloured pad only has to set
+ * `--face` (and gets a matching darker edge for free through `--tint`).
+ */
+button {
+  --face: var(--pad);
+  --rim: var(--edge);
+  --shine: rgba(255, 255, 255, 0.08);
+  /* How far the pad stands above the surface right now. */
+  --drop: var(--lip);
+  border: 0;
+  border-radius: var(--radius);
+  padding: 8px 14px;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--face);
+  box-shadow:
+    inset 0 1px 0 var(--shine),
+    0 var(--drop) 0 var(--rim);
+  transition:
+    transform 0.05s,
+    box-shadow 0.05s,
+    background 0.1s;
+}
+
+button:hover {
+  --face: var(--pad-hi);
+}
+
+button:active {
+  --drop: 0px;
+  transform: translateY(var(--lip));
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* A pad in one solid colour: set `--tint` on it. */
+button.tint,
+button.tint:hover {
+  --face: var(--tint);
+  --rim: color-mix(in srgb, var(--tint) 48%, #000);
+  --shine: rgba(255, 255, 255, 0.4);
+  color: var(--on-color);
+  font-weight: 600;
+}
+
+button.tint:hover {
+  filter: brightness(1.08);
+}
+
+/* A latching pad that is switched on stays half pressed. */
+button.latched,
+button.latched:hover {
+  --drop: 1px;
+  transform: translateY(2px);
+}
+
+/* A quiet pad for less important actions: an outline that fills in on hover. */
+button.quiet {
+  --face: transparent;
+  color: var(--soft);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+
+button.quiet:hover {
+  --face: var(--cell);
+  color: var(--text);
+}
+
+button.quiet:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 0 0 2px var(--pad-hi);
+}
+
+/* A pad with no body at all, for icons and menu words. */
+button.flat {
+  --face: transparent;
+  box-shadow: none;
+}
+
+button.flat:hover {
+  --face: var(--pad);
+}
+
+button.flat:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* --- Wells ------------------------------------------------------------ */
+
+/* A group of pads where one is chosen sits together in a well. */
+.well {
+  display: flex;
+  gap: 4px;
+  padding: 4px 4px calc(4px + var(--lip));
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--well);
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+.well button {
+  padding: 6px 12px;
+  border-radius: calc(var(--radius) - 2px);
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.well button.latched,
+.well button.latched:hover {
+  --face: var(--text);
+  --rim: #8d8a96;
+  color: var(--on-color);
+  font-weight: 600;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 8px 32px 8px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%239a96a8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E")
+      right 11px center no-repeat,
+    var(--well);
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px var(--line);
+}
+
+select:hover {
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px var(--pad-hi);
+}
+
+/*
+ * A slider is a slot that fills with colour up to a light handle. `--v` is how
+ * full it is, from 0 to 1, and is kept up to date by the `fill` action.
+ */
+input[type="range"] {
+  --c: var(--cyan);
+  --v: 0;
+  --grip: 6px;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 110px;
+  height: 16px;
+  margin: 0;
+  border-radius: 5px;
+  cursor: ew-resize;
+  background: linear-gradient(
+    to right,
+    var(--c) calc(var(--grip) / 2 + var(--v) * (100% - var(--grip))),
+    var(--well) 0
+  );
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 16px;
+  background: transparent;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: var(--grip);
+  height: 16px;
+  border-radius: 3px;
+  background: var(--text);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 16px;
+  background: transparent;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: var(--grip);
+  height: 16px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--text);
+}
+
+/* Small words that name a control, like the print on a machine. */
+.caption {
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}

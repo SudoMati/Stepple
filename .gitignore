@@ -1,0 +1,27 @@
+.DS_Store
+node_modules
+/build
+/.svelte-kit
+/package
+.env
+.env.*
+!.env.example
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Songs made while trying the app, and the sound files exported from them.
+/songs/
+
+# Sampled instruments downloaded for Decent Sampler: large, and under their
+# makers' own licences, so they must not be redistributed from here.
+/instruments/
+
+# Exported audio and MIDI, wherever it lands.
+*.wav
+*.mp3
+*.flac
+*.mid
+
+# Local tool state.
+.claude/
+*.log
